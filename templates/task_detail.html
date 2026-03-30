@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>Task Detail</title></head>
+<body>
+    <h1>Task #{{ task.id }}: {{ task.title }}</h1>
+    <p><strong>Status:</strong> {{ task.status }}</p>
+    <p><strong>Description:</strong> {{ task.description }}</p>
+    <p><strong>Assignee:</strong> {{ task.assignee or 'Unassigned' }}</p>
+    <p><strong>Created:</strong> {{ task.created_at }}</p>
+
+    <h2>Audit Log</h2>
+    <table border="1">
+        <tr><th>Action</th><th>Actor</th><th>Details</th><th>Time</th></tr>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.action }}</td>
+            <td>{{ log.actor }}</td>
+            <td>{{ log.details }}</td>
+            <td>{{ log.created_at }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <a href="/">Back</a>
+</body>
+</html>
