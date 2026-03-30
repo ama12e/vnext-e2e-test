@@ -6,6 +6,7 @@
     <p><strong>Status:</strong> {{ task.status }}</p>
     <p><strong>Description:</strong> {{ task.description }}</p>
     <p><strong>Assignee:</strong> {{ task.assignee or 'Unassigned' }}</p>
+    <p><strong>Deadline:</strong> {{ task.deadline or 'None' }}</p>
     <p><strong>Created:</strong> {{ task.created_at }}</p>
 
     <h2>Audit Log</h2>

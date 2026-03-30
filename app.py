@@ -24,6 +24,7 @@ def init_db():
             description TEXT DEFAULT '',
             status TEXT NOT NULL DEFAULT 'open',
             assignee TEXT DEFAULT NULL,
+            deadline TEXT DEFAULT NULL,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
         );
@@ -44,7 +45,8 @@ def index():
     conn = get_db()
     tasks = conn.execute("SELECT * FROM tasks ORDER BY id DESC").fetchall()
     conn.close()
-    return render_template("index.html", tasks=tasks)
+    today = datetime.now().strftime("%Y-%m-%d")
+    return render_template("index.html", tasks=tasks, today=today)
 
 
 @app.route("/tasks/new", methods=["GET", "POST"])
@@ -98,10 +100,11 @@ def api_create_task():
     if not title:
         return jsonify({"error": "Title is required"}), 400
     now = datetime.now().isoformat()
+    deadline = data.get("deadline") or None
     conn = get_db()
     cursor = conn.execute(
-        "INSERT INTO tasks (title, description, status, created_at, updated_at) VALUES (?, ?, 'open', ?, ?)",
-        (title, data.get("description", ""), now, now),
+        "INSERT INTO tasks (title, description, status, deadline, created_at, updated_at) VALUES (?, ?, 'open', ?, ?, ?)",
+        (title, data.get("description", ""), deadline, now, now),
     )
     task_id = cursor.lastrowid
     conn.execute(
