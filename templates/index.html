@@ -5,13 +5,14 @@
     <h1>Tasks</h1>
     <a href="/tasks/new">New Task</a>
     <table border="1">
-        <tr><th>ID</th><th>Title</th><th>Status</th><th>Assignee</th><th>Actions</th></tr>
+        <tr><th>ID</th><th>Title</th><th>Status</th><th>Assignee</th><th>Deadline</th><th>Actions</th></tr>
         {% for task in tasks %}
-        <tr>
+        <tr{% if task.deadline and task.deadline < today %} style="background-color: #ffcccc;"{% endif %}>
             <td>{{ task.id }}</td>
             <td>{{ task.title }}</td>
             <td>{{ task.status }}</td>
             <td>{{ task.assignee or '-' }}</td>
+            <td>{{ task.deadline or '-' }}</td>
             <td><a href="/tasks/{{ task.id }}">Detail</a></td>
         </tr>
         {% endfor %}

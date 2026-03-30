@@ -49,3 +49,55 @@ def test_not_found():
     client = app.test_client()
     resp = client.get("/api/tasks/9999")
     assert resp.status_code == 404
+
+
+def test_create_task_with_deadline():
+    """POST /api/tasks with deadline returns deadline in response."""
+    client = app.test_client()
+    resp = client.post(
+        "/api/tasks",
+        json={"title": "Deadline task", "description": "Has deadline", "deadline": "2026-04-15"},
+    )
+    assert resp.status_code == 201
+    data = resp.get_json()
+    assert data["deadline"] == "2026-04-15"
+    assert data["title"] == "Deadline task"
+
+
+def test_create_task_without_deadline():
+    """POST /api/tasks without deadline defaults to null and does not break."""
+    client = app.test_client()
+    resp = client.post("/api/tasks", json={"title": "No deadline task"})
+    assert resp.status_code == 201
+    data = resp.get_json()
+    assert data["deadline"] is None
+    assert data["title"] == "No deadline task"
+
+
+def test_list_tasks_includes_deadline():
+    """GET /api/tasks includes deadline field in every element."""
+    client = app.test_client()
+    client.post("/api/tasks", json={"title": "T1", "deadline": "2026-05-01"})
+    client.post("/api/tasks", json={"title": "T2"})
+    resp = client.get("/api/tasks")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert len(data) == 2
+    for task in data:
+        assert "deadline" in task
+    deadlines = {t["title"]: t["deadline"] for t in data}
+    assert deadlines["T1"] == "2026-05-01"
+    assert deadlines["T2"] is None
+
+
+def test_get_task_includes_deadline():
+    """GET /api/tasks/<id> includes deadline field."""
+    client = app.test_client()
+    create_resp = client.post(
+        "/api/tasks", json={"title": "Detail deadline", "deadline": "2026-06-01"}
+    )
+    task_id = create_resp.get_json()["id"]
+    resp = client.get(f"/api/tasks/{task_id}")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["deadline"] == "2026-06-01"
